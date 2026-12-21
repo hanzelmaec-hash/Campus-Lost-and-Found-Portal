@@ -1,0 +1,58 @@
+
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import { db } from "./config/database";
+import itemRoutes from "./routes/item.routes";
+import claimRoutes from "./routes/claim.routes";
+import { notFound, errorHandler } from "./middleware/error.middleware";
+import dashboardRoutes from "./routes/dashboard.routes";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Item API routes
+app.use("/api/items", itemRoutes);
+
+// Claim API routes
+app.use("/api/claims", claimRoutes);
+
+// Dashboard API routes
+app.use("/api/dashboard", dashboardRoutes);
+
+// Home route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        message: "Campus Lost & Found API is running!"
+    });
+});
+
+// Handle unknown routes
+app.use(notFound);
+
+// Centralized error handler (must be last)
+app.use(errorHandler);
+
+// Start server
+const startServer = async () => {
+    try {
+        const connection = await db.getConnection();
+
+        console.log("MySQL Database Connected!");
+
+        connection.release();
+
+        const PORT = Number(process.env.PORT) || 5000;
+
+        app.listen(PORT, () => {
+            console.log(`Server running at http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Database connection failed:", error);
+    }
+};
+
+startServer();
