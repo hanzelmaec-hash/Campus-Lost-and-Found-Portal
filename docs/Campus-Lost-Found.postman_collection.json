@@ -1,13 +1,14 @@
 {
   "info": {
     "name": "Campus Lost & Found Portal",
-    "description": "CRUD endpoints and sample validation/not-found requests.",
+    "description": "CRUD endpoints and sample validation, not-found and claim rule requests. Set itemId to a Found item that is Open with no approved claim, then run the Claims folder from top to bottom.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:5000/api" },
     { "key": "itemId", "value": "1" },
-    { "key": "claimId", "value": "1" }
+    { "key": "claimId", "value": "1" },
+    { "key": "secondClaimId", "value": "2" }
   ],
   "item": [
     { "name": "Dashboard stats", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/stats" } },
@@ -27,10 +28,15 @@
       "name": "Claims",
       "item": [
         { "name": "List claims", "request": { "method": "GET", "url": "{{baseUrl}}/claims" } },
+        { "name": "Create claim with proof photo", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "    pm.collectionVariables.set(\"claimId\", pm.response.json().claim_id);", "}"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": {{itemId}},\n  \"claimant_name\": \"Alex Lee\",\n  \"student_id\": \"2026-0001\",\n  \"contact_number\": \"09123456789\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"proof_image\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"\n}" }, "url": "{{baseUrl}}/claims" } },
+        { "name": "Create second claim", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "    pm.collectionVariables.set(\"secondClaimId\", pm.response.json().claim_id);", "}"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": {{itemId}},\n  \"claimant_name\": \"Sam Cruz\",\n  \"student_id\": \"2026-0002\",\n  \"contact_number\": \"09987654321\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"proof_image\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"\n}" }, "url": "{{baseUrl}}/claims" } },
+        { "name": "Invalid proof photo (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": {{itemId}},\n  \"claimant_name\": \"Alex Lee\",\n  \"student_id\": \"2026-0001\",\n  \"contact_number\": \"09123456789\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"proof_image\": \"not-an-image\"\n}" }, "url": "{{baseUrl}}/claims" } },
         { "name": "Read claim", "request": { "method": "GET", "url": "{{baseUrl}}/claims/{{claimId}}" } },
-        { "name": "Create claim", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": 1,\n  \"claimant_name\": \"Alex Lee\",\n  \"student_id\": \"2026-0001\",\n  \"contact_number\": \"09123456789\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"claim_status\": \"Pending\"\n}" }, "url": "{{baseUrl}}/claims" } },
-        { "name": "Update claim", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": 1,\n  \"claimant_name\": \"Alex Lee\",\n  \"student_id\": \"2026-0001\",\n  \"contact_number\": \"09123456789\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"claim_status\": \"Approved\"\n}" }, "url": "{{baseUrl}}/claims/{{claimId}}" } },
-        { "name": "Delete claim", "request": { "method": "DELETE", "url": "{{baseUrl}}/claims/{{claimId}}" } }
+        { "name": "Approve claim (item becomes Claimed)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": {{itemId}},\n  \"claimant_name\": \"Alex Lee\",\n  \"student_id\": \"2026-0001\",\n  \"contact_number\": \"09123456789\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"claim_status\": \"Approved\"\n}" }, "url": "{{baseUrl}}/claims/{{claimId}}" } },
+        { "name": "Approve second claim (409)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": {{itemId}},\n  \"claimant_name\": \"Sam Cruz\",\n  \"student_id\": \"2026-0002\",\n  \"contact_number\": \"09987654321\",\n  \"claim_description\": \"Blue notebook with my initials\",\n  \"claim_status\": \"Approved\"\n}" }, "url": "{{baseUrl}}/claims/{{secondClaimId}}" } },
+        { "name": "Claim on claimed item (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"item_id\": {{itemId}},\n  \"claimant_name\": \"Sam Cruz\",\n  \"student_id\": \"2026-0002\",\n  \"contact_number\": \"09987654321\",\n  \"claim_description\": \"Blue notebook with my initials\"\n}" }, "url": "{{baseUrl}}/claims" } },
+        { "name": "Delete claim (item reopens)", "request": { "method": "DELETE", "url": "{{baseUrl}}/claims/{{claimId}}" } },
+        { "name": "Delete second claim", "request": { "method": "DELETE", "url": "{{baseUrl}}/claims/{{secondClaimId}}" } }
       ]
     }
   ]

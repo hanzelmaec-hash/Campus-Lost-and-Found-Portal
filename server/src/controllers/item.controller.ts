@@ -1,62 +1,64 @@
-
 import { Request, Response, NextFunction } from "express";
-import { ResultSetHeader } from "mysql2";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { db } from "../config/database";
 import { Item, ItemInput, itemSchema } from "../types/item.types";
 
 // GET ALL ITEMS
-
 export const getItems = async (
     req: Request,
     res: Response,
     next: NextFunction
 ) => {
     try {
-        // Get search and filter values from URL
         const search = typeof req.query.search === "string"
             ? req.query.search.trim()
             : "";
+        const type = typeof req.query.type === "string" ? req.query.type : "";
+        const status = typeof req.query.status === "string" ? req.query.status : "";
 
-        const type = typeof req.query.type === "string"
-            ? req.query.type
-            : "";
+        const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
+        const limit = Math.min(100, Math.max(1, Math.floor(Number(req.query.limit)) || 10));
+        const offset = (page - 1) * limit;
 
-        // Start SQL query
-        let sql = "SELECT * FROM items WHERE 1=1";
+        let where = " WHERE 1=1";
+        const values: string[] = [];
 
-        const values: (string | number)[] = [];
-
-        // Search by item name
         if (search !== "") {
-            sql += " AND item_name LIKE ?";
-            values.push(`%${search}%`);
+            where += " AND (item_name LIKE ? OR category LIKE ? OR location LIKE ?)";
+            values.push(`%${search}%`, `%${search}%`, `%${search}%`);
         }
 
-        // Filter by Lost or Found
         if (type !== "") {
             if (type !== "Lost" && type !== "Found") {
-                res.status(400).json({
-                    message: "Type must be Lost or Found."
-                });
+                res.status(400).json({ message: "Type must be Lost or Found." });
                 return;
             }
-
-            sql += " AND item_type = ?";
+            where += " AND item_type = ?";
             values.push(type);
         }
 
-        // Display newest records first
-        sql += " ORDER BY item_id DESC";
+        if (status !== "") {
+            where += " AND status = ?";
+            values.push(status);
+        }
 
-        const [rows] = await db.execute<Item[]>(sql, values);
+        const [countRows] = await db.execute<RowDataPacket[]>(
+            "SELECT COUNT(*) AS total FROM items" + where,
+            values
+        );
 
-        res.status(200).json(rows);
+        // limit and offset are safe integers, checked above
+        const [rows] = await db.execute<Item[]>(
+            "SELECT * FROM items" + where +
+            ` ORDER BY item_id DESC LIMIT ${limit} OFFSET ${offset}`,
+            values
+        );
 
+        res.status(200).json({ items: rows, total: Number(countRows[0].total) });
     } catch (error) {
         next(error);
     }
 };
-
 
 // GET ONE ITEM
 export const getItemById = async (
@@ -233,4 +235,3 @@ export const deleteItem = async (
         next(error);
     }
 };
-

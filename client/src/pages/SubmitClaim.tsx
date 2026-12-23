@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
@@ -6,6 +5,8 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 
 import { createClaim } from "../services/api";
 import type { ClaimInput } from "../types/claim";
+
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB
 
 function SubmitClaim() {
 
@@ -19,7 +20,8 @@ function SubmitClaim() {
         student_id: "",
         contact_number: "",
         claim_description: "",
-        claim_status: "Pending"
+        claim_status: "Pending",
+        proof_image: ""
     });
 
     const [loading, setLoading] = useState(false);
@@ -36,6 +38,43 @@ function SubmitClaim() {
             ...claim,
             [name]: value
         });
+    };
+
+    // Read the chosen photo as text so it can be sent with the claim
+    const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+
+        const input = e.target;
+        const file = input.files?.[0];
+
+        setError("");
+        setClaim((current) => ({ ...current, proof_image: "" }));
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png"].includes(file.type)) {
+            setError("Please upload a JPG or PNG image.");
+            input.value = "";
+            return;
+        }
+
+        if (file.size > MAX_IMAGE_SIZE) {
+            setError("The image must be 2 MB or smaller.");
+            input.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            setClaim((current) => ({
+                ...current,
+                proof_image: reader.result as string
+            }));
+        };
+
+        reader.onerror = () => setError("Unable to read the image.");
+
+        reader.readAsDataURL(file);
     };
 
     // Submit the claim
@@ -66,6 +105,12 @@ function SubmitClaim() {
         // Validate student ID
         if (!/^\d{4}-\d{4}$/.test(claim.student_id)) {
             setError("Student ID must follow the format 0000-0000 (for example, 2026-0001).");
+            return;
+        }
+
+        // Require a proof photo
+        if (!claim.proof_image) {
+            setError("Please upload a proof photo.");
             return;
         }
 
@@ -171,6 +216,33 @@ function SubmitClaim() {
                         onChange={handleChange}
                         required
                     />
+
+                </div>
+
+                <div className="form-group">
+
+                    <label htmlFor="proof_image">Proof Photo</label>
+
+                    <input
+                        id="proof_image"
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        onChange={handleImageChange}
+                        required
+                    />
+
+                    <small>
+                        Upload an old photo of you with the item, or its receipt
+                        or box. JPG or PNG, up to 3 MB.
+                    </small>
+
+                    {claim.proof_image && (
+                        <img
+                            src={claim.proof_image}
+                            alt="Proof preview"
+                            style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }}
+                        />
+                    )}
 
                 </div>
 

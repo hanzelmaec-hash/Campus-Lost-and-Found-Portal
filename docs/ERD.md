@@ -10,8 +10,8 @@ erDiagram
         string category
         string location
         date date_reported
-        enum item_type
-        enum status
+        enum item_type "Lost, Found"
+        enum status "Open, Claimed, Returned"
     }
     CLAIMS {
         int claim_id PK
@@ -20,7 +20,8 @@ erDiagram
         string student_id
         string contact_number
         string claim_description
-        enum claim_status
+        enum claim_status "Pending, Approved, Rejected"
+        mediumtext proof_image "nullable, base64 JPG or PNG"
     }
 ```
 

@@ -1,4 +1,3 @@
-
 export interface Claim {
     claim_id: number;
     item_id: number;
@@ -7,6 +6,7 @@ export interface Claim {
     contact_number: string;
     claim_description: string;
     claim_status: "Pending" | "Approved" | "Rejected";
+    proof_image?: string;
     item_name?: string;
 }
 
@@ -17,4 +17,5 @@ export interface ClaimInput {
     contact_number: string;
     claim_description: string;
     claim_status?: "Pending" | "Approved" | "Rejected";
+    proof_image?: string;
 }

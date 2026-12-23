@@ -134,7 +134,7 @@ function Items() {
                     value={status}
                     onChange={(e) => { setStatus(e.target.value); setPage(1); }}
                 >
-                    <option value="">All Statuses</option>
+                    <option value="">All Status</option>
                     <option value="Open">Open</option>
                     <option value="Claimed">Claimed</option>
                     <option value="Returned">Returned</option>

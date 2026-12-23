@@ -1,4 +1,3 @@
-
 import { RowDataPacket } from "mysql2";
 import { z } from "zod";
 
@@ -10,6 +9,7 @@ export interface Claim extends RowDataPacket {
     contact_number: string;
     claim_description: string;
     claim_status: "Pending" | "Approved" | "Rejected";
+    proof_image?: string;
     item_name?: string;
 }
 
@@ -20,6 +20,7 @@ export interface ClaimInput {
     contact_number: string;
     claim_description: string;
     claim_status?: "Pending" | "Approved" | "Rejected";
+    proof_image?: string;
 }
 
 export const claimSchema = z.object({
@@ -34,5 +35,9 @@ export const claimSchema = z.object({
         "Enter a valid 11-digit Philippine mobile number."
     ),
     claim_description: z.string().trim().min(1, "Please provide proof of ownership."),
-    claim_status: z.enum(["Pending", "Approved", "Rejected"]).optional()
+    claim_status: z.enum(["Pending", "Approved", "Rejected"]).optional(),
+    proof_image: z.string()
+        .max(3_000_000, "The image must be 3 MB or smaller.")
+        .regex(/^data:image\/(jpeg|png);base64,/, "Upload a JPG or PNG image.")
+        .optional()
 });
