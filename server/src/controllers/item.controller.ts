@@ -1,6 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
-import { ResultSetHeader, RowDataPacket } from "mysql2";
+import { ResultSetHeader } from "mysql2";
 import { db } from "../config/database";
 import { Item, ItemInput, itemSchema } from "../types/item.types";
 
@@ -21,26 +21,15 @@ export const getItems = async (
             ? req.query.type
             : "";
 
-        const status = typeof req.query.status === "string"
-            ? req.query.status
-            : "";
-        const page = Number(req.query.page ?? 1);
-        const limit = Number(req.query.limit ?? 10);
-
-        if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
-            res.status(400).json({ message: "Page must be positive and limit must be between 1 and 100." });
-            return;
-        }
-
         // Start SQL query
         let sql = "SELECT * FROM items WHERE 1=1";
 
         const values: (string | number)[] = [];
 
-        // Search by item name, category, or location
+        // Search by item name
         if (search !== "") {
-            sql += " AND (item_name LIKE ? OR category LIKE ? OR location LIKE ?)";
-            values.push(`%${search}%`, `%${search}%`, `%${search}%`);
+            sql += " AND item_name LIKE ?";
+            values.push(`%${search}%`);
         }
 
         // Filter by Lost or Found
@@ -56,25 +45,12 @@ export const getItems = async (
             values.push(type);
         }
 
-        if (status !== "") {
-            if (status !== "Open" && status !== "Claimed" && status !== "Returned") {
-                res.status(400).json({ message: "Status must be Open, Claimed, or Returned." });
-                return;
-            }
-            sql += " AND status = ?";
-            values.push(status);
-        }
-
-        const countSql = sql.replace("SELECT *", "SELECT COUNT(*) AS total");
-        const [countRows] = await db.execute<(RowDataPacket & { total: number })[]>(countSql, values);
-        const total = countRows[0].total;
-
-        // Display newest records first; LIMIT values are validated integers.
-        sql += ` ORDER BY item_id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
+        // Display newest records first
+        sql += " ORDER BY item_id DESC";
 
         const [rows] = await db.execute<Item[]>(sql, values);
 
-        res.status(200).json({ items: rows, total, page, limit });
+        res.status(200).json(rows);
 
     } catch (error) {
         next(error);
@@ -257,3 +233,4 @@ export const deleteItem = async (
         next(error);
     }
 };
+
