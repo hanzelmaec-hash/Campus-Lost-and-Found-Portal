@@ -15,7 +15,6 @@ export interface Item extends RowDataPacket {
     returner_year_level?: string;
     returner_course?: string;
     returner_contact_number?: string;
-    
 }
 
 export interface ItemInput {
