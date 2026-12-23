@@ -1,5 +1,5 @@
-
 import { RowDataPacket } from "mysql2";
+import { z } from "zod";
 
 export interface Item extends RowDataPacket {
     item_id: number;
@@ -10,6 +10,11 @@ export interface Item extends RowDataPacket {
     date_reported: string;
     item_type: "Lost" | "Found";
     status: "Open" | "Claimed" | "Returned";
+    returner_school_id?: string;
+    returner_name?: string;
+    returner_year_level?: string;
+    returner_course?: string;
+    returner_contact_number?: string;
 }
 
 export interface ItemInput {
@@ -20,9 +25,12 @@ export interface ItemInput {
     date_reported: string;
     item_type: "Lost" | "Found";
     status?: "Open" | "Claimed" | "Returned";
+    returner_school_id?: string;
+    returner_name?: string;
+    returner_year_level?: string;
+    returner_course?: string;
+    returner_contact_number?: string;
 }
-
-import { z } from "zod";
 
 export const itemSchema = z.object({
     item_name: z.string().trim().min(1, "Item name is required."),
@@ -34,8 +42,18 @@ export const itemSchema = z.object({
         "Date must use YYYY-MM-DD format."
     ),
     item_type: z.enum(["Lost", "Found"]),
-    status: z.enum(["Open", "Claimed", "Returned"]).optional()
+    status: z.enum(["Open", "Claimed", "Returned"]).optional(),
+
+    returner_school_id: z.string().trim().min(1, "Student ID is required.").regex(
+        /^\d{4}-\d{4}$/,
+        "Student ID must follow the format 0000-0000 (for example, 2026-1234)."
+    ),
+
+    returner_name: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
+    returner_year_level: z.string().trim().max(20).nullish().transform((v) => v ?? undefined),
+    returner_course: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
+    returner_contact_number: z.string().trim().regex(
+        /^09\d{9}$/,
+        "Enter a valid 11-digit Philippine mobile number."
+    )
 });
-
-
-

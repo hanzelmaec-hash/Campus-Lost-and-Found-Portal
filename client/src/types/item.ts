@@ -1,4 +1,3 @@
-
 export interface Item {
     item_id: number;
     item_name: string;
@@ -8,6 +7,11 @@ export interface Item {
     date_reported: string;
     item_type: "Lost" | "Found";
     status: "Open" | "Claimed" | "Returned";
+    returner_school_id?: string;
+    returner_name?: string;
+    returner_year_level?: string;
+    returner_course?: string;
+    returner_contact_number?: string;
 }
 
 export interface ItemInput {
@@ -18,4 +22,9 @@ export interface ItemInput {
     date_reported: string;
     item_type: "Lost" | "Found";
     status?: "Open" | "Claimed" | "Returned";
+    returner_school_id?: string;
+    returner_name?: string;
+    returner_year_level?: string;
+    returner_course?: string;
+    returner_contact_number?: string;
 }

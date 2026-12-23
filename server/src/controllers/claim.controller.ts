@@ -286,4 +286,4 @@ export const deleteClaim = async (
     } catch (error) {
         next(error);
     }
-};
+};  

@@ -112,8 +112,10 @@ export const createItem = async (
         const [result] = await db.execute<ResultSetHeader>(
             `INSERT INTO items
             (item_name, description, category, location,
-            date_reported, item_type, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            date_reported, item_type, status,
+            returner_school_id, returner_name,
+            returner_year_level, returner_course, returner_contact_number)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 item.item_name,
                 item.description,
@@ -121,7 +123,12 @@ export const createItem = async (
                 item.location,
                 item.date_reported,
                 item.item_type,
-                item.status || "Open"
+                item.status || "Open",
+                item.returner_school_id || null,
+                item.returner_name || null,
+                item.returner_year_level || null,
+                item.returner_course || null,
+                item.returner_contact_number || null
             ]
         );
 
@@ -173,7 +180,12 @@ export const updateItem = async (
             location = ?,
             date_reported = ?,
             item_type = ?,
-            status = ?
+            status = ?,
+            returner_school_id = ?,
+            returner_name = ?,
+            returner_year_level = ?,
+            returner_course = ?,
+            returner_contact_number = ?,
             WHERE item_id = ?`,
             [
                 item.item_name,
@@ -183,6 +195,11 @@ export const updateItem = async (
                 item.date_reported,
                 item.item_type,
                 item.status || "Open",
+                item.returner_school_id || null,
+                item.returner_name || null,
+                item.returner_year_level || null,
+                item.returner_course || null,
+                item.returner_contact_number || null,
                 id
             ]
         );

@@ -22,6 +22,10 @@ erDiagram
         string claim_description
         enum claim_status "Pending, Approved, Rejected"
         mediumtext proof_image "nullable, base64 JPG or PNG"
+        string returner_school_id
+        string returner_name
+        string returner_year_level
+        string returner_course
     }
 ```
 

@@ -248,7 +248,7 @@ function Claims() {
                     style={{ width: 200, flex: "none" }}
                     onChange={(e) => setStatusFilter(e.target.value)}
                 >
-                    <option value="">All Statuses</option>
+                    <option value="">All Status</option>
                     <option value="Pending">Pending</option>
                     <option value="Approved">Approved</option>
                     <option value="Rejected">Rejected</option>

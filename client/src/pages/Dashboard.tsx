@@ -2,8 +2,10 @@
 import { useEffect, useState } from "react";
 
 import { getDashboardStats } from "../services/api";
+import RecentItems from "../components/RecentItems";
 
 import type { DashboardResponse } from "../types/Dashboard";
+
 
 
 function Dashboard() {
@@ -170,6 +172,10 @@ function Dashboard() {
                 </div>
 
             </div>
+
+            {/* RECENT ITEMS */}
+
+            <RecentItems />
 
         </div>
 

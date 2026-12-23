@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -17,7 +16,12 @@ function AddItem() {
         location: "",
         date_reported: new Date().toISOString().split("T")[0],
         item_type: "Lost",
-        status: "Open"
+        status: "Open",
+        returner_name: "",
+        returner_school_id: "",
+        returner_year_level: "",
+        returner_course: "",
+        returner_contact_number: ""
     });
 
     const [loading, setLoading] = useState(false);
@@ -33,6 +37,7 @@ function AddItem() {
             ...item,
             [name]: value
         });
+
     };
 
     // Submit form
@@ -173,6 +178,80 @@ function AddItem() {
                             <option value="Lost">Lost Item</option>
                             <option value="Found">Found Item</option>
                         </select>
+                    </div>
+
+                </div>
+
+                <h3>{item.item_type === "Lost" ? "Owner Details" : "Returner Details"}</h3>
+
+                <div className="form-row">
+
+                    <div className="form-group">
+                        <label>Name</label>
+
+                        <input
+                            type="text"
+                            name="returner_name"
+                            placeholder={item.item_type === "Lost" ? "Who lost the item?" : "Who turned in the item?"}
+                            value={item.returner_name ?? ""}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>School ID</label>
+
+                        <input
+                            type="text"
+                            name="returner_school_id"
+                            placeholder="e.g. 2023-1234"
+                            value={item.returner_school_id ?? ""}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                </div>
+
+                <div className="form-row">
+
+                    <div className="form-group">
+                        <label>Year Level</label>
+
+                        <select
+                            name="returner_year_level"
+                            value={item.returner_year_level ?? ""}
+                            onChange={handleChange}
+                        >
+                            <option value="">Select Year Level</option>
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                    </div>
+
+                    <div className="form-group">
+                        <label>Course</label>
+
+                        <input
+                            type="text"
+                            name="returner_course"
+                            placeholder="e.g. BSIT"
+                            value={item.returner_course ?? ""}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Contact Number</label>
+
+                        <input
+                            type="text"
+                            name="returner_contact_number"
+                            placeholder="e.g. 09123456789"
+                            value={item.returner_contact_number ?? ""}
+                            onChange={handleChange}
+                        />
                     </div>
 
                 </div>

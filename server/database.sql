@@ -13,6 +13,11 @@ CREATE TABLE IF NOT EXISTS items (
     PRIMARY KEY (item_id),
     INDEX idx_items_type_status (item_type, status),
     INDEX idx_items_date (date_reported)
+    ALTER TABLE items
+    ADD COLUMN returner_school_id VARCHAR(30) NULL,
+    ADD COLUMN returner_name VARCHAR(100) NULL,
+    ADD COLUMN returner_year_level VARCHAR(20) NULL,
+    ADD COLUMN returner_course VARCHAR(100) NULL,
 );
 
 CREATE TABLE IF NOT EXISTS claims (
