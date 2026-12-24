@@ -37,6 +37,6 @@ export const claimSchema = z.object({
     claim_description: z.string().trim().min(1, "Please provide proof of ownership."),
     claim_status: z.enum(["Pending", "Approved", "Rejected"]).optional(),
     proof_image: z.string()
-        .max(3_000_000, "The image must be 3 MB or smaller.")
+        .max(5_000_000, "The image must be 5 MB or smaller.")
         .regex(/^data:image\/(jpeg|png);base64,/, "Upload a JPG or PNG image.")
 });

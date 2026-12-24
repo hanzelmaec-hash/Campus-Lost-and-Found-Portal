@@ -169,7 +169,7 @@ export const updateClaim = async (
             return;
         }
 
-        const validation = claimSchema.safeParse(req.body);
+                const validation = claimSchema.partial({ proof_image: true }).safeParse(req.body);
 
         if (!validation.success) {
             res.status(400).json({

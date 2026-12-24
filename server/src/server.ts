@@ -17,7 +17,7 @@ console.log("DB_NAME:", process.env.DB_NAME);
 const app = express();
 
 app.use(cors());
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "5mb" }));
 
 // Item API routes
 app.use("/api/items", itemRoutes);

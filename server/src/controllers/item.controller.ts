@@ -163,7 +163,27 @@ export const updateItem = async (
             return;
         }
 
-        const validation = itemSchema.safeParse(req.body);
+        const [existing] = await db.execute<RowDataPacket[]>(
+            "SELECT * FROM items WHERE item_id = ?",
+            [id]
+        );
+
+        if (existing.length === 0) {
+            res.status(404).json({ message: "Item not found." });
+            return;
+        }
+
+        // Keep saved values for anything the form doesn't send.
+        // The image is left out because this query doesn't change it.
+        const { proof_image, ...savedRow } = existing[0];
+
+        const withoutNulls = (data: object) => Object.fromEntries(
+            Object.entries(data).filter(([, value]) => value !== null)
+        );
+
+        const validation = itemSchema
+            .partial({ returner_school_id: true, returner_contact_number: true })
+            .safeParse({ ...withoutNulls(savedRow), ...withoutNulls(req.body) });
 
         if (!validation.success) {
             res.status(400).json({
@@ -188,7 +208,7 @@ export const updateItem = async (
             returner_name = ?,
             returner_year_level = ?,
             returner_course = ?,
-            returner_contact_number = ?,
+            returner_contact_number = ?
             WHERE item_id = ?`,
             [
                 item.item_name,
@@ -222,7 +242,7 @@ export const updateItem = async (
             item: rows[0]
         });
     } catch (error) {
-        console.error("CREATE ITEM ERROR:", error);
+        console.error("UPDATE ITEM ERROR:", error);
         res.status(500).json({ message: (error as Error).message });
     }
 };

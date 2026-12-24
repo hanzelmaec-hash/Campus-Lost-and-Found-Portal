@@ -233,7 +233,7 @@ function SubmitClaim() {
 
                     <small>
                         Upload an old photo of you with the item, or its receipt
-                        or box. JPG or PNG, up to 3 MB.
+                        or box. JPG or PNG, up to 4 MB.
                     </small>
 
                     {claim.proof_image && (
