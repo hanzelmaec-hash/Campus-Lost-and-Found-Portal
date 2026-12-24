@@ -39,5 +39,4 @@ export const claimSchema = z.object({
     proof_image: z.string()
         .max(3_000_000, "The image must be 3 MB or smaller.")
         .regex(/^data:image\/(jpeg|png);base64,/, "Upload a JPG or PNG image.")
-        .optional()
 });

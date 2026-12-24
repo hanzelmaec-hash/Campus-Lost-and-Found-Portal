@@ -3,6 +3,7 @@ import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { db } from "../config/database";
 import { Item, ItemInput, itemSchema } from "../types/item.types";
 
+
 // GET ALL ITEMS
 export const getItems = async (
     req: Request,
@@ -114,8 +115,8 @@ export const createItem = async (
             (item_name, description, category, location,
             date_reported, item_type, status,
             returner_school_id, returner_name,
-            returner_year_level, returner_course, returner_contact_number)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            returner_year_level, returner_course, returner_contact_number, proof_image)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 item.item_name,
                 item.description,
@@ -128,7 +129,8 @@ export const createItem = async (
                 item.returner_name || null,
                 item.returner_year_level || null,
                 item.returner_course || null,
-                item.returner_contact_number || null
+                item.returner_contact_number || null,
+                item.proof_image || null
             ]
         );
 
@@ -142,7 +144,8 @@ export const createItem = async (
             item: rows[0]
         });
     } catch (error) {
-        next(error);
+        console.error("CREATE ITEM ERROR:", error);
+        res.status(500).json({ message: (error as Error).message });
     }
 };
 
@@ -219,7 +222,8 @@ export const updateItem = async (
             item: rows[0]
         });
     } catch (error) {
-        next(error);
+        console.error("CREATE ITEM ERROR:", error);
+        res.status(500).json({ message: (error as Error).message });
     }
 };
 

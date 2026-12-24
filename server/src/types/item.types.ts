@@ -30,6 +30,7 @@ export interface ItemInput {
     returner_year_level?: string;
     returner_course?: string;
     returner_contact_number?: string;
+    proof_image?: string | null;
 }
 
 export const itemSchema = z.object({
@@ -54,6 +55,8 @@ export const itemSchema = z.object({
     returner_course: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
     returner_contact_number: z.string().trim().regex(
         /^09\d{9}$/,
-        "Enter a valid 11-digit Philippine mobile number."
-    )
+        "Enter a valid 11-digit Philippine mobile number.",
+    ),
+    proof_image: z.string().max(3_000_000, "The image must be 3 MB or smaller.")
+    .regex(/^data:image\/(png|jpeg);base64,/).nullish(),
 });

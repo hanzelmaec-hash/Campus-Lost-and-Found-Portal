@@ -1,5 +1,6 @@
 
 import "dotenv/config";
+import fs from "fs";
 import express from "express";
 import cors from "cors";
 import { db } from "./config/database";
@@ -8,11 +9,15 @@ import claimRoutes from "./routes/claim.routes";
 import { notFound, errorHandler } from "./middleware/error.middleware";
 import dashboardRoutes from "./routes/dashboard.routes";
 
+
+console.log("Folder:", process.cwd());
+console.log(".env exists:", fs.existsSync(".env"));
+console.log("DB_NAME:", process.env.DB_NAME);
+
 const app = express();
 
 app.use(cors());
-app.use(express.json());
-app.use(express.json({ limit: "4mb" }));
+app.use(express.json({ limit: "10mb" }));
 
 // Item API routes
 app.use("/api/items", itemRoutes);

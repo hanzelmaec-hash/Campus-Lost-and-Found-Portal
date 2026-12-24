@@ -178,6 +178,25 @@ function ItemDetails() {
                         <p>{item.returner_contact_number || "Not provided"}</p>
                     </div>
 
+                    <div className="detail-group" style={{ gridColumn: "1 / -1" }}>
+                        <label>Proof Image</label>
+                        {item.proof_image ? (
+                            <img
+                                src={item.proof_image}
+                                alt="Proof"
+                                style={{
+                                    display: "block",
+                                    maxWidth: "100%",
+                                    maxHeight: 300,
+                                    marginTop: 8,
+                                    borderRadius: 8
+                                }}
+                            />
+                        ) : (
+                            <p>Not provided</p>
+                        )}
+                    </div>
+
                 </div>
 
                 <div className="details-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 24 }}>

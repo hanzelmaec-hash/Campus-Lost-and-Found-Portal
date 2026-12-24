@@ -7,6 +7,7 @@ import type { ItemInput } from "../types/item";
 function AddItem() {
 
     const navigate = useNavigate();
+    const formData = new FormData();
 
     // Store form information
     const [item, setItem] = useState<ItemInput>({
@@ -21,11 +22,13 @@ function AddItem() {
         returner_school_id: "",
         returner_year_level: "",
         returner_course: "",
-        returner_contact_number: ""
+        returner_contact_number: "",
+        proof_image:  null
     });
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [proofImage, setProofImage] = useState<string | null>(null);
 
     // Update form values
     const handleChange = (
@@ -63,7 +66,7 @@ function AddItem() {
         try {
             setLoading(true);
 
-            await createItem(item);
+            await createItem({ ...item, proof_image: proofImage || null });
 
             alert("Item successfully reported!");
 
@@ -79,6 +82,12 @@ function AddItem() {
 
         } finally {
             setLoading(false);
+        }
+
+        formData.append("item_name", item.item_name);
+
+        if  (proofImage) {
+           if (proofImage) formData.append("proof_image", proofImage);
         }
     };
 
@@ -212,48 +221,72 @@ function AddItem() {
 
                 </div>
 
-                <div className="form-row">
+                                <div className="form-row">
 
-                    <div className="form-group">
-                        <label>Year Level</label>
+                <div className="form-group">
+                    <label>Year Level</label>
 
-                        <select
-                            name="returner_year_level"
-                            value={item.returner_year_level ?? ""}
-                            onChange={handleChange}
-                        >
-                            <option value="">Select Year Level</option>
-                            <option value="1st Year">1st Year</option>
-                            <option value="2nd Year">2nd Year</option>
-                            <option value="3rd Year">3rd Year</option>
-                            <option value="4th Year">4th Year</option>
-                        </select>
-                    </div>
+                    <select
+                        name="returner_year_level"
+                        value={item.returner_year_level ?? ""}
+                        onChange={handleChange}
+                    >
+                        <option value="">Select Year Level</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                </div>
 
-                    <div className="form-group">
-                        <label>Course</label>
+                <div className="form-group">
+                    <label>Course</label>
 
-                        <input
-                            type="text"
-                            name="returner_course"
-                            placeholder="e.g. BSIT"
-                            value={item.returner_course ?? ""}
-                            onChange={handleChange}
-                        />
-                    </div>
+                    <input
+                        type="text"
+                        name="returner_course"
+                        placeholder="e.g. BSIT"
+                        value={item.returner_course ?? ""}
+                        onChange={handleChange}
+                    />
+                </div>
 
-                    <div className="form-group">
+                <div className="form-group">
                         <label>Contact Number</label>
 
-                        <input
-                            type="text"
-                            name="returner_contact_number"
-                            placeholder="e.g. 09123456789"
-                            value={item.returner_contact_number ?? ""}
-                            onChange={handleChange}
-                        />
-                    </div>
+                    <input
+                        type="text"
+                        name="returner_contact_number"
+                        placeholder="e.g. 09123456789"
+                        value={item.returner_contact_number ?? ""}
+                        onChange={handleChange}
+                    />
+                </div>
 
+                </div>
+
+                {/* Proof Image on its own row */}
+                <div className="form-group">
+                    <label>Proof Image (Optional)</label>
+
+                    <input
+                        type="file"
+                        accept="image/png, image/jpeg"
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return setProofImage(null);
+
+                            if (file.size > 2 * 1024 * 1024) {
+                                alert("Image must be 2 MB or smaller.");
+                                e.target.value = "";
+                                return setProofImage(null);
+                            }
+
+                            const reader = new FileReader();
+                            reader.onload = () => setProofImage(reader.result as string);
+                            reader.readAsDataURL(file);
+                        }}
+                    />
                 </div>
 
                 {error && (
