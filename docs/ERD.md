@@ -5,34 +5,34 @@ erDiagram
     ITEMS ||--o{ CLAIMS : receives
     ITEMS {
         int item_id PK
-        string item_name
-        string description
-        string category
-        string location
+        varchar(100) item_name
+        text description
+        varchar(50) category
+        varchar(100) location
         date date_reported
         enum item_type "Lost, Found"
-        enum status "Open, Claimed, Returned (default Open)"
-        timestamp created_at "default current time"
-        string returner_school_id "nullable"
-        string returner_name "nullable"
-        string returner_year_level "nullable"
-        string returner_course "nullable"
-        string returner_contact_number "nullable"
+        enum status "nullable; Open, Claimed, Returned (default Open)"
+        timestamp created_at "nullable, default current time"
+        varchar(30) returner_school_id "nullable"
+        varchar(100) returner_name "nullable"
+        varchar(20) returner_year_level "nullable"
+        varchar(100) returner_course "nullable"
+        varchar(20) returner_contact_number "nullable"
         mediumtext proof_image "nullable, image data URL"
     }
     CLAIMS {
         int claim_id PK
         int item_id FK
-        string claimant_name
-        string student_id
-        string contact_number
-        string claim_description
-        enum claim_status "Pending, Approved, Rejected (default Pending)"
-        timestamp created_at "default current time"
+        varchar(100) claimant_name
+        varchar(30) student_id
+        varchar(20) contact_number
+        text claim_description
+        enum claim_status "nullable; Pending, Approved, Rejected (default Pending)"
+        timestamp created_at "nullable, default current time"
         mediumtext proof_image "nullable, image data URL"
     }
 ```
 
-One item may have multiple claims. A claim references its item through `claims.item_id`; deleting an item cascades to its claims.
+One item may have zero or more claims. Each claim references exactly one item through `claims.item_id`; deleting an item cascades to its claims.
 
 The `returner_*` fields in `items` hold the details of the person who returned the item.

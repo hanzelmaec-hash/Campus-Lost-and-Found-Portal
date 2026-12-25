@@ -165,7 +165,7 @@ function Claims() {
 
             <div className="page-heading">
                 <div>
-                    <h1>Claims Management</h1>
+                    <h1>Claim Management</h1>
                     <p>Review and manage submitted item claims.</p>
                 </div>
             </div>

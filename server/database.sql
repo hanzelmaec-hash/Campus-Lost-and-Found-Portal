@@ -10,24 +10,28 @@ CREATE TABLE IF NOT EXISTS items (
     date_reported DATE NOT NULL,
     item_type ENUM('Lost', 'Found') NOT NULL,
     status ENUM('Open', 'Claimed', 'Returned') NOT NULL DEFAULT 'Open',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    returner_school_id VARCHAR(30) NULL,
+    returner_name VARCHAR(100) NULL,
+    returner_year_level VARCHAR(20) NULL,
+    returner_course VARCHAR(100) NULL,
+    returner_contact_number VARCHAR(20) NULL,
+    proof_image MEDIUMTEXT NULL,
     PRIMARY KEY (item_id),
     INDEX idx_items_type_status (item_type, status),
     INDEX idx_items_date (date_reported)
-    ALTER TABLE items
-    ADD COLUMN returner_school_id VARCHAR(30) NULL,
-    ADD COLUMN returner_name VARCHAR(100) NULL,
-    ADD COLUMN returner_year_level VARCHAR(20) NULL,
-    ADD COLUMN returner_course VARCHAR(100) NULL,
 );
 
 CREATE TABLE IF NOT EXISTS claims (
     claim_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     item_id INT UNSIGNED NOT NULL,
     claimant_name VARCHAR(150) NOT NULL,
-    student_id VARCHAR(20) NOT NULL,
+    student_id VARCHAR(30) NOT NULL,
     contact_number VARCHAR(30) NOT NULL,
     claim_description TEXT NOT NULL,
     claim_status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    proof_image MEDIUMTEXT NULL,
     PRIMARY KEY (claim_id),
     INDEX idx_claims_item (item_id),
     CONSTRAINT fk_claims_item FOREIGN KEY (item_id)

@@ -267,7 +267,7 @@ function AddItem() {
 
                 {/* Proof Image on its own row */}
                 <div className="form-group">
-                    <label>Proof Image (Optional)</label>
+                    <label>Proof image sample (Optional)</label>
 
                     <input
                         type="file"
@@ -287,6 +287,9 @@ function AddItem() {
                             reader.readAsDataURL(file);
                         }}
                     />
+                    <small>
+                        Upload a photo as proof. PNG or JPEG, up to 4 MB
+                    </small>
                 </div>
 
                 {error && (

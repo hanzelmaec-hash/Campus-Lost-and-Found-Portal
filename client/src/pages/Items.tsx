@@ -93,7 +93,7 @@ function Items() {
             <div className="page-heading">
 
                 <div>
-                    <h1>Items Management</h1>
+                    <h1>Item Management</h1>
 
                     <p>
                         Manage reported lost and found items.
