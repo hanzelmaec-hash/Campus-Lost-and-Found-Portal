@@ -21,7 +21,7 @@ function Layout() {
                     <NavLink to="/" end>Dashboard</NavLink>
                     <NavLink to="/items" end>Item Management</NavLink>
                     <NavLink to="/items/new">Report Item</NavLink>
-                    <NavLink to="/claims">Claims Management</NavLink>
+                    <NavLink to="/claims">Claim Management</NavLink>
 
                 </nav>
             </aside>
