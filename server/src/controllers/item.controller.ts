@@ -181,9 +181,19 @@ export const updateItem = async (
             Object.entries(data).filter(([, value]) => value !== null)
         );
 
+        const savedLrn = existing[0].returner_school_id as string | null;
+        const mergedData = { ...withoutNulls(savedRow), ...withoutNulls(req.body) };
+        const preserveLegacyLrn = typeof savedLrn === "string" &&
+            !/^\d{12}$/.test(savedLrn) &&
+            (req.body.returner_school_id === undefined || req.body.returner_school_id === savedLrn);
+
+        if (preserveLegacyLrn) {
+            mergedData.returner_school_id = undefined;
+        }
+
         const validation = itemSchema
             .partial({ returner_school_id: true, returner_contact_number: true })
-            .safeParse({ ...withoutNulls(savedRow), ...withoutNulls(req.body) });
+            .safeParse(mergedData);
 
         if (!validation.success) {
             res.status(400).json({
@@ -193,7 +203,10 @@ export const updateItem = async (
             return;
         }
 
-        const item: ItemInput = validation.data;
+        const item: ItemInput = {
+            ...validation.data,
+            returner_school_id: preserveLegacyLrn ? savedLrn : validation.data.returner_school_id
+        };
 
         const [result] = await db.execute<ResultSetHeader>(
             `UPDATE items SET

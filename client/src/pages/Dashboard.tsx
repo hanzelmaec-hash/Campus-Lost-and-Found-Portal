@@ -82,7 +82,7 @@ function Dashboard() {
                     <h1>Dashboard</h1>
 
                     <p>
-                        Welcome to Campus Lost & Found Portal.
+                        Lupon National Comprehensive High School · Lost Something? Let&apos;s Find It!
                     </p>
                 </div>
 

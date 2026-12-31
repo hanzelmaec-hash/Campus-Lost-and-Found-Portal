@@ -9,10 +9,12 @@ function Layout() {
             <aside className="sidebar">
                 <Link to="/" className="brand">
 
-                    <img src={logo} alt="Campus Lost and Found logo" style={{ width: 64, height: 64, flexShrink: 0 }} />
+                    <img src={logo} alt="LNCHS FIND system logo" style={{ width: 64, height: 64, flexShrink: 0 }} />
 
                     <span>
-                        <strong>CAMPUS FOUND</strong><small>Lost &amp; Found Portal</small>
+                        <strong>LNCHS FIND</strong>
+                        <small>LOST &amp; FOUND MANAGEMENT SYSTEM</small>
+                        <small>Lupon National Comprehensive High School</small>
                     </span>
 
                 </Link>
@@ -20,7 +22,6 @@ function Layout() {
 
                     <NavLink to="/" end>Dashboard</NavLink>
                     <NavLink to="/items" end>Item Management</NavLink>
-                    <NavLink to="/items/new">Report Item</NavLink>
                     <NavLink to="/claims">Claim Management</NavLink>
 
                 </nav>

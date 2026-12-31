@@ -35,10 +35,13 @@ function AddItem() {
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
     ) => {
         const { name, value } = e.target;
+        const nextValue = name === "returner_school_id"
+            ? value.replace(/\D/g, "").slice(0, 12)
+            : value;
 
         setItem({
             ...item,
-            [name]: value
+            [name]: nextValue
         });
 
     };
@@ -60,6 +63,11 @@ function AddItem() {
             !item.date_reported
         ) {
             setError("Please complete all required fields.");
+            return;
+        }
+
+        if (!/^\d{12}$/.test(item.returner_school_id ?? "")) {
+            setError("Learner Reference Number (LRN) must contain exactly 12 digits.");
             return;
         }
 
@@ -208,14 +216,18 @@ function AddItem() {
                     </div>
 
                     <div className="form-group">
-                        <label>School ID</label>
+                        <label>Learner Reference Number (LRN)</label>
 
                         <input
                             type="text"
                             name="returner_school_id"
-                            placeholder="e.g. 2023-1234"
+                            inputMode="numeric"
+                            pattern="[0-9]{12}"
+                            maxLength={12}
+                            placeholder="Enter 12-digit LRN"
                             value={item.returner_school_id ?? ""}
                             onChange={handleChange}
+                            required
                         />
                     </div>
 
@@ -232,20 +244,26 @@ function AddItem() {
                         onChange={handleChange}
                     >
                         <option value="">Select Year Level</option>
-                        <option value="1st Year">1st Year</option>
-                        <option value="2nd Year">2nd Year</option>
-                        <option value="3rd Year">3rd Year</option>
-                        <option value="4th Year">4th Year</option>
+                        <optgroup label="Junior High School">
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                            <option value="Grade 10">Grade 10</option>
+                        </optgroup>
+                        <optgroup label="Senior High School">
+                            <option value="Grade 11">Grade 11</option>
+                            <option value="Grade 12">Grade 12</option>
+                        </optgroup>
                     </select>
                 </div>
 
                 <div className="form-group">
-                    <label>Course</label>
+                    <label>Section</label>
 
                     <input
                         type="text"
                         name="returner_course"
-                        placeholder="e.g. BSIT"
+                        placeholder="Enter section name"
                         value={item.returner_course ?? ""}
                         onChange={handleChange}
                     />
@@ -267,7 +285,7 @@ function AddItem() {
 
                 {/* Proof Image on its own row */}
                 <div className="form-group">
-                    <label>Proof image sample (Optional)</label>
+                    <label>Proof Image Sample (Optional)</label>
 
                     <input
                         type="file"

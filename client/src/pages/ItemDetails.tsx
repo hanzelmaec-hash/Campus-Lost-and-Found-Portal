@@ -159,7 +159,7 @@ function ItemDetails() {
                     </div>
 
                     <div className="detail-group">
-                        <label>School ID</label>
+                        <label>Learner Reference Number (LRN)</label>
                         <p>{item.returner_school_id || "Not provided"}</p>
                     </div>
 
@@ -169,7 +169,7 @@ function ItemDetails() {
                     </div>
 
                     <div className="detail-group">
-                        <label>Course</label>
+                        <label>Section</label>
                         <p>{item.returner_course || "Not provided"}</p>
                     </div>
 

@@ -45,9 +45,9 @@ export const itemSchema = z.object({
     item_type: z.enum(["Lost", "Found"]),
     status: z.enum(["Open", "Claimed", "Returned"]).optional(),
 
-    returner_school_id: z.string().trim().min(1, "Student ID is required.").regex(
-        /^\d{4}-\d{4}$/,
-        "Student ID must follow the format 0000-0000 (for example, 2026-1234)."
+    returner_school_id: z.string().regex(
+        /^\d{12}$/,
+        "Learner Reference Number (LRN) must contain exactly 12 digits."
     ),
 
     returner_name: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
