@@ -175,7 +175,7 @@ function SubmitClaim() {
 
                 <div className="form-group">
 
-                    <label>Student ID</label>
+                    <label>Learner Reference Number (LRN)</label>
 
                     <input
                         type="text"
