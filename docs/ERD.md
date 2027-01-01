@@ -16,7 +16,7 @@ erDiagram
         varchar(30) returner_school_id "nullable"
         varchar(100) returner_name "nullable"
         varchar(20) returner_year_level "nullable"
-        varchar(100) returner_course "nullable"
+        varchar(100) returner_section "nullable"
         varchar(20) returner_contact_number "nullable"
         mediumtext proof_image "nullable, image data URL"
     }

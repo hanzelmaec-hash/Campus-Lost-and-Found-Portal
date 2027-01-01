@@ -115,7 +115,7 @@ export const createItem = async (
             (item_name, description, category, location,
             date_reported, item_type, status,
             returner_school_id, returner_name,
-            returner_year_level, returner_course, returner_contact_number, proof_image)
+            returner_year_level, returner_section, returner_contact_number, proof_image)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 item.item_name,
@@ -128,7 +128,7 @@ export const createItem = async (
                 item.returner_school_id || null,
                 item.returner_name || null,
                 item.returner_year_level || null,
-                item.returner_course || null,
+                item.returner_section || null,
                 item.returner_contact_number || null,
                 item.proof_image || null
             ]
@@ -220,7 +220,7 @@ export const updateItem = async (
             returner_school_id = ?,
             returner_name = ?,
             returner_year_level = ?,
-            returner_course = ?,
+            returner_section = ?,
             returner_contact_number = ?
             WHERE item_id = ?`,
             [
@@ -234,7 +234,7 @@ export const updateItem = async (
                 item.returner_school_id || null,
                 item.returner_name || null,
                 item.returner_year_level || null,
-                item.returner_course || null,
+                item.returner_section || null,
                 item.returner_contact_number || null,
                 id
             ]

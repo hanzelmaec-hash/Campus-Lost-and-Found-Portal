@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS items (
     returner_school_id VARCHAR(30) NULL,
     returner_name VARCHAR(100) NULL,
     returner_year_level VARCHAR(20) NULL,
-    returner_course VARCHAR(100) NULL,
+    returner_section VARCHAR(100) NULL,
     returner_contact_number VARCHAR(20) NULL,
     proof_image MEDIUMTEXT NULL,
     PRIMARY KEY (item_id),
@@ -35,5 +35,5 @@ CREATE TABLE IF NOT EXISTS claims (
     PRIMARY KEY (claim_id),
     INDEX idx_claims_item (item_id),
     CONSTRAINT fk_claims_item FOREIGN KEY (item_id)
-        REFERENCES items (item_id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES items (item_id) ON DELETE CASCADE ON UPDATE CASCADE
 );

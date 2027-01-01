@@ -13,7 +13,7 @@ export interface Item extends RowDataPacket {
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
-    returner_course?: string;
+    returner_section?: string;
     returner_contact_number?: string;
 }
 
@@ -28,7 +28,7 @@ export interface ItemInput {
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
-    returner_course?: string;
+    returner_section?: string;
     returner_contact_number?: string;
     proof_image?: string | null;
 }
@@ -52,7 +52,7 @@ export const itemSchema = z.object({
 
     returner_name: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
     returner_year_level: z.string().trim().max(20).nullish().transform((v) => v ?? undefined),
-    returner_course: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
+    returner_section: z.string().trim().max(100).nullish().transform((v) => v ?? undefined),
     returner_contact_number: z.string().trim().regex(
         /^09\d{9}$/,
         "Enter a valid 11-digit Philippine mobile number.",

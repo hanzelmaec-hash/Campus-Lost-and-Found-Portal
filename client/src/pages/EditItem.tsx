@@ -47,7 +47,7 @@ function EditItem() {
                     returner_name: data.returner_name ?? "",
                     returner_school_id: data.returner_school_id ?? "",
                     returner_year_level: data.returner_year_level ?? "",
-                    returner_course: data.returner_course ?? "",
+                    returner_section: data.returner_section ?? "",
                     returner_contact_number: data.returner_contact_number ?? ""
                 });
                 originalLrn.current = data.returner_school_id;
@@ -304,9 +304,9 @@ function EditItem() {
                         <label>Section</label>
                         <input
                             type="text"
-                            name="returner_course"
+                            name="returner_section"
                             placeholder="Enter section name"
-                            value={item.returner_course ?? ""}
+                            value={item.returner_section ?? ""}
                             onChange={handleChange}
                         />
                     </div>
@@ -316,6 +316,8 @@ function EditItem() {
                             type="text"
                             name="returner_contact_number"
                             placeholder="e.g. 09123456789"
+                            pattern="[0-9]{11}"
+                            maxLength={11}
                             value={item.returner_contact_number ?? ""}
                             onChange={handleChange}
                         />

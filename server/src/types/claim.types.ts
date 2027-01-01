@@ -26,9 +26,9 @@ export interface ClaimInput {
 export const claimSchema = z.object({
     item_id: z.number().int().positive("Invalid item ID."),
     claimant_name: z.string().trim().min(1, "Claimant name is required."),
-    student_id: z.string().trim().min(1, "Student ID is required.").regex(
-        /^\d{4}-\d{4}$/,
-        "Student ID must follow the format 0000-0000 (for example, 2026-0001)."
+    student_id: z.string().trim().min(1, "Learner Reference Number (LRN) is required.").regex(
+        /^\d{12}$/,
+        "Learner Reference Number (LRN) must contain exactly 12 digits."
     ),
     contact_number: z.string().trim().regex(
         /^09\d{9}$/,

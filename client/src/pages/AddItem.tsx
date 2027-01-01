@@ -21,7 +21,7 @@ function AddItem() {
         returner_name: "",
         returner_school_id: "",
         returner_year_level: "",
-        returner_course: "",
+        returner_section: "",
         returner_contact_number: "",
         proof_image:  null
     });
@@ -66,6 +66,7 @@ function AddItem() {
             return;
         }
 
+          // Validate student ID
         if (!/^\d{12}$/.test(item.returner_school_id ?? "")) {
             setError("Learner Reference Number (LRN) must contain exactly 12 digits.");
             return;
@@ -233,7 +234,7 @@ function AddItem() {
 
                 </div>
 
-                                <div className="form-row">
+            <div className="form-row">
 
                 <div className="form-group">
                     <label>Year Level</label>
@@ -262,9 +263,9 @@ function AddItem() {
 
                     <input
                         type="text"
-                        name="returner_course"
+                        name="returner_section"
                         placeholder="Enter section name"
-                        value={item.returner_course ?? ""}
+                        value={item.returner_section ?? ""}
                         onChange={handleChange}
                     />
                 </div>
@@ -275,6 +276,8 @@ function AddItem() {
                     <input
                         type="text"
                         name="returner_contact_number"
+                        pattern="[0-9]{11}"
+                        maxLength={11}
                         placeholder="e.g. 09123456789"
                         value={item.returner_contact_number ?? ""}
                         onChange={handleChange}

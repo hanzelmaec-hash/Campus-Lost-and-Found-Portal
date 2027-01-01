@@ -103,8 +103,8 @@ function SubmitClaim() {
         }
 
         // Validate student ID
-        if (!/^\d{4}-\d{4}$/.test(claim.student_id)) {
-            setError("Student ID must follow the format 0000-0000 (for example, 2026-0001).");
+        if (!/^\d{12}$/.test(claim.student_id)) {
+            setError("Learner Reference Number (LRN) must contain exactly 12 digits.");
             return;
         }
 
@@ -180,8 +180,9 @@ function SubmitClaim() {
                     <input
                         type="text"
                         name="student_id"
-                        placeholder="Example: 2026-0001"
-                        maxLength={9}
+                        pattern="[0-9]{12}"
+                        maxLength={12}
+                        placeholder="Enter 12-digit LRN"
                         value={claim.student_id}
                         onChange={handleChange}
                         required
@@ -197,9 +198,10 @@ function SubmitClaim() {
                         type="tel"
                         name="contact_number"
                         placeholder="09XXXXXXXXX"
+                        pattern="[0-9]{11}"
+                        maxLength={11}
                         value={claim.contact_number}
                         onChange={handleChange}
-                        maxLength={11}
                         required
                     />
 

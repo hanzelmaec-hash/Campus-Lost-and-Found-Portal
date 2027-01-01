@@ -25,15 +25,15 @@ Item body:
   "status": "Open",
   "returner_school_id": "2026-0002",
   "returner_name": "Sam Cruz",
-  "returner_year_level": "2nd Year",
-  "returner_course": "BSIT",
+  "returner_year_level": "Grade 12",
+  "returner_section": "Mabini",
   "returner_contact_number": "09987654321",
   "proof_image": "data:image/png;base64,..."
 }
 ```
 
 - `returner_school_id` and `returner_contact_number` are required when creating an item.
-- `returner_name`, `returner_year_level`, `returner_course` and `proof_image` are optional.
+- `returner_name`, `returner_year_level`, `returner_section` and `proof_image` are optional.
 - `status` is optional on create and update, and defaults to `Open`.
 
 ## Claims

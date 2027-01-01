@@ -194,7 +194,7 @@ function Claims() {
                         <h2>Claim #{viewing.claim_id}</h2>
                         <p><strong>Item:</strong> {viewing.item_name || `Item #${viewing.item_id}`}</p>
                         <p><strong>Claimant:</strong> {viewing.claimant_name}</p>
-                        <p><strong>Student ID:</strong> {viewing.student_id}</p>
+                        <p><strong>LRN:</strong> {viewing.student_id}</p>
                         <p><strong>Contact:</strong> {viewing.contact_number}</p>
                         <p><strong>Description:</strong> {viewing.claim_description}</p>
                         <p><strong>Status:</strong> {viewing.claim_status}</p>
@@ -292,7 +292,7 @@ function Claims() {
                                 <th>Claim ID</th>
                                 <th>Item</th>
                                 <th>Claimant</th>
-                                <th>Student ID</th>
+                                <th>LRN</th>
                                 <th>Contact</th>
                                 <th>Description</th>
                                 <th>Status</th>

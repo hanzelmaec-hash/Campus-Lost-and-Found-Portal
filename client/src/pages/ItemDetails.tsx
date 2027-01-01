@@ -170,7 +170,7 @@ function ItemDetails() {
 
                     <div className="detail-group">
                         <label>Section</label>
-                        <p>{item.returner_course || "Not provided"}</p>
+                        <p>{item.returner_section || "Not provided"}</p>
                     </div>
 
                     <div className="detail-group">

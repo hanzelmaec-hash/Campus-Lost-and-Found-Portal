@@ -10,7 +10,7 @@ export interface Item {
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
-    returner_course?: string;
+    returner_section?: string;
     returner_contact_number?: string;
     proof_image?: string | null;
 }
@@ -26,7 +26,7 @@ export interface ItemInput {
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
-    returner_course?: string;
+    returner_section?: string;
     returner_contact_number?: string;
     proof_image?: string | null;
 }
