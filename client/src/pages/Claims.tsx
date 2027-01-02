@@ -3,14 +3,20 @@ import { useEffect, useState } from "react";
 import {
     getClaims,
     updateClaim,
-    deleteClaim
+    deleteClaim,
+    markClaimAsClaimed,
+    getReturnReports,
+    updateReturnReportStatus,
+    deleteReturnReport
 } from "../services/api";
 
 import type { Claim } from "../types/claim";
+import type { ReturnReport, ReturnReportStatus } from "../types/returnReport";
 
 function Claims() {
 
     const [claims, setClaims] = useState<Claim[]>([]);
+    const [returnReports, setReturnReports] = useState<ReturnReport[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
@@ -19,7 +25,7 @@ function Claims() {
     const [statusFilter, setStatusFilter] = useState("");
 
     // The claim being viewed (null = closed)
-    const [viewing, setViewing] = useState<Claim | null>(null);
+    const [viewing, setViewing] = useState<{ kind: "claim"; data: Claim } | { kind: "return"; data: ReturnReport } | null>(null);
 
     // Get claims from the database
     const fetchClaims = async () => {
@@ -27,9 +33,9 @@ function Claims() {
         try {
             setError("");
 
-            const data = await getClaims();
-
-            setClaims(data);
+            const [claimData, returnData] = await Promise.all([getClaims(), getReturnReports()]);
+            setClaims(claimData);
+            setReturnReports(returnData);
 
         } catch (err) {
 
@@ -61,7 +67,7 @@ function Claims() {
             (c) =>
                 c.item_id === claim.item_id &&
                 c.claim_id !== claim.claim_id &&
-                c.claim_status === "Approved"
+                (c.claim_status === "Approved" || c.claim_status === "Claimed")
         );
 
     // Approve or reject a claim
@@ -140,6 +146,49 @@ function Claims() {
         }
     };
 
+    const handleMarkClaimed = async (claim: Claim) => {
+        if (!window.confirm("Has the original owner successfully received this item?")) return;
+        try {
+            await markClaimAsClaimed(claim.claim_id);
+            setNotice("Handover confirmed. The item and claim are marked Claimed.");
+            setViewing(null);
+            await fetchClaims();
+        } catch (err) {
+            alert(err instanceof Error ? err.message : "Unable to mark this claim as claimed.");
+        }
+    };
+
+    const handleReturnStatusChange = async (report: ReturnReport, status: ReturnReportStatus) => {
+        const labels: Record<ReturnReportStatus, string> = { Pending: "approve this return report", Approved: "confirm that the owner received the item", Rejected: "reject this return report", Returned: "mark this report returned" };
+        let rejectionReason: string | undefined;
+        if (status === "Rejected") {
+            const reason = window.prompt("Optional rejection reason:");
+            if (reason === null) return;
+            rejectionReason = reason.trim();
+        }
+        if (!window.confirm(`Are you sure you want to ${labels[status]}?`)) return;
+        try {
+            await updateReturnReportStatus(report.report_id, status, rejectionReason);
+            setNotice(status === "Returned" ? "Return report completed and item marked Returned." : `Return report ${status.toLowerCase()}.`);
+            setViewing(null);
+            await fetchClaims();
+        } catch (err) {
+            alert(err instanceof Error ? err.message : "Unable to update return report.");
+        }
+    };
+
+    const handleDeleteReturnReport = async (report: ReturnReport) => {
+        if (!window.confirm(`Delete Return Report #${report.report_id}? It will be removed from this list while its database history is retained.`)) return;
+        try {
+            await deleteReturnReport(report.report_id);
+            setNotice("Return report removed from the active list.");
+            setViewing(null);
+            await fetchClaims();
+        } catch (err) {
+            alert(err instanceof Error ? err.message : "Unable to delete this return report.");
+        }
+    };
+
     // POWER SEARCH: every word must match somewhere in the row
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 
@@ -160,13 +209,21 @@ function Claims() {
         );
     });
 
+    const filteredReturnReports = returnReports.filter((report) => {
+        const text = [report.report_id, report.item_name, report.returnee_name, report.student_id,
+            report.contact_number, report.report_description, report.report_status].join(" ").toLowerCase();
+        return words.every((word) => text.includes(word)) && (statusFilter === "" || report.report_status === statusFilter);
+    });
+    const totalRecords = claims.length + returnReports.length;
+    const filteredTotal = filteredClaims.length + filteredReturnReports.length;
+
     return (
         <div className="claims-page">
 
             <div className="page-heading">
                 <div>
                     <h1>Claim Management</h1>
-                    <p>Review and manage submitted item claims.</p>
+                    <p>Review ownership claims and found/return reports.</p>
                 </div>
             </div>
 
@@ -183,7 +240,7 @@ function Claims() {
                     <div
                         role="dialog"
                         aria-modal="true"
-                        aria-label="Claim details"
+                        aria-label={viewing.kind === "claim" ? "Item claim details" : "Return Report details"}
                         style={{
                             background: "#fff", color: "#222", borderRadius: 12, padding: 24,
                             width: "100%", maxWidth: 560, maxHeight: "90vh", overflowY: "auto",
@@ -191,24 +248,36 @@ function Claims() {
                         }}
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h2>Claim #{viewing.claim_id}</h2>
-                        <p><strong>Item:</strong> {viewing.item_name || `Item #${viewing.item_id}`}</p>
-                        <p><strong>Claimant:</strong> {viewing.claimant_name}</p>
-                        <p><strong>LRN:</strong> {viewing.student_id}</p>
-                        <p><strong>Contact:</strong> {viewing.contact_number}</p>
-                        <p><strong>Description:</strong> {viewing.claim_description}</p>
-                        <p><strong>Status:</strong> {viewing.claim_status}</p>
-                        <p><strong>Proof photo:</strong></p>
-
-                        {viewing.proof_image ? (
-                            <img
-                                src={viewing.proof_image}
-                                alt="Proof submitted by claimant"
-                                style={{ display: "block", maxWidth: "100%", marginBottom: 16 }}
-                            />
-                        ) : (
-                            <p>No photo was submitted with this claim.</p>
-                        )}
+                        {viewing.kind === "claim" ? <>
+                            <h2>Item Claim #{viewing.data.claim_id}</h2>
+                            <p><strong>Item:</strong> {viewing.data.item_name || `Item #${viewing.data.item_id}`}</p>
+                            <p><strong>Claimant / owner:</strong> {viewing.data.claimant_name}</p>
+                            <p><strong>LRN:</strong> {viewing.data.student_id}</p>
+                            <p><strong>Contact:</strong> {viewing.data.contact_number}</p>
+                            <p><strong>Ownership details:</strong> {viewing.data.claim_description}</p>
+                            <p><strong>Claim status:</strong> {viewing.data.claim_status}</p>
+                            {viewing.data.item_status && <p><strong>Item status:</strong> {viewing.data.item_status === "Awaiting Owner" ? "Found - Awaiting Owner" : viewing.data.item_status}</p>}
+                            {viewing.data.created_at && <p><strong>Submitted:</strong> {new Date(viewing.data.created_at).toLocaleString()}</p>}
+                            {viewing.data.approved_at && <p><strong>Approved:</strong> {new Date(viewing.data.approved_at).toLocaleString()}</p>}
+                            {viewing.data.rejected_at && <p><strong>Rejected:</strong> {new Date(viewing.data.rejected_at).toLocaleString()}</p>}
+                            {viewing.data.claimed_at && <p><strong>Handover confirmed:</strong> {new Date(viewing.data.claimed_at).toLocaleString()}</p>}
+                            <p><strong>Ownership proof:</strong></p>
+                            {viewing.data.proof_image ? <img src={viewing.data.proof_image} alt="Proof submitted by claimant" style={{ display: "block", maxWidth: "100%", marginBottom: 16 }} /> : <p>No photo was submitted with this claim.</p>}
+                        </> : <>
+                            <h2>Return Report #{viewing.data.report_id}</h2>
+                            <p><strong>Previously lost item:</strong> {viewing.data.item_name} (Item #{viewing.data.item_id})</p>
+                            <p><strong>Returnee / finder:</strong> {viewing.data.returnee_name}</p>
+                            <p><strong>Grade level:</strong> {viewing.data.grade_level}</p>
+                            <p><strong>School ID / LRN:</strong> {viewing.data.student_id}</p>
+                            {viewing.data.contact_number && <p><strong>Contact:</strong> {viewing.data.contact_number}</p>}
+                            <p><strong>Finder report details:</strong> {viewing.data.report_description || "No additional description provided."}</p>
+                            <p><strong>Submitted:</strong> {new Date(viewing.data.created_at).toLocaleString()}</p>
+                            <p><strong>Report status:</strong> {viewing.data.report_status}</p>
+                            {viewing.data.rejection_reason && <p><strong>Rejection reason:</strong> {viewing.data.rejection_reason}</p>}
+                            {viewing.data.returned_at && <p><strong>Returned at:</strong> {new Date(viewing.data.returned_at).toLocaleString()}</p>}
+                            <p><strong>Mandatory proof photo:</strong></p>
+                            <img src={viewing.data.proof_image} alt="Photo proof attached to return report" style={{ display: "block", maxWidth: "100%", marginBottom: 16 }} />
+                        </>}
 
                         <button className="reject-button" onClick={() => setViewing(null)}>
                             Close
@@ -252,6 +321,8 @@ function Claims() {
                     <option value="Pending">Pending</option>
                     <option value="Approved">Approved</option>
                     <option value="Rejected">Rejected</option>
+                    <option value="Returned">Returned</option>
+                    <option value="Claimed">Claimed</option>
                 </select>
 
             </div>
@@ -267,129 +338,90 @@ function Claims() {
             )}
 
             {/* EMPTY STATE */}
-            {!loading && !error && claims.length === 0 && (
+            {!loading && !error && totalRecords === 0 && (
                 <p className="message">
-                    No claims have been submitted yet.
+                    No claims or found/return reports have been submitted yet.
                 </p>
             )}
 
             {/* NO SEARCH RESULTS */}
-            {!loading && !error && claims.length > 0 && filteredClaims.length === 0 && (
+            {!loading && !error && totalRecords > 0 && filteredTotal === 0 && (
                 <p className="message">
-                    No claims match your search.
+                    No submissions match your search.
                 </p>
             )}
 
-            {/* CLAIMS TABLE */}
-            {!loading && !error && filteredClaims.length > 0 && (
+            {/* CLAIM CARDS */}
+            {!loading && !error && (filteredClaims.length > 0 || filteredReturnReports.length > 0) && (
 
-                <div className="table-container" style={{ overflowX: "auto" }}>
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Claim ID</th>
-                                <th>Item</th>
-                                <th>Claimant</th>
-                                <th>LRN</th>
-                                <th>Contact</th>
-                                <th>Description</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {filteredClaims.map((claim) => (
-
-                                <tr key={claim.claim_id}>
-
-                                    <td>{claim.claim_id}</td>
-
-                                    <td style={{ whiteSpace: "nowrap" }}>{claim.item_name || `Item #${claim.item_id}`}</td>
-
-                                    <td>{claim.claimant_name}</td>
-
-                                    <td>{claim.student_id}</td>
-
-                                    <td>{claim.contact_number}</td>
-
-                                    <td>{claim.claim_description}</td>
-
-                                    <td>
-                                        <span className={
-                                            `claim-status ${claim.claim_status.toLowerCase()}`
-                                        }>
-                                            {claim.claim_status}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <div className="claim-actions" style={{ display: "flex", flexWrap: "nowrap", gap: 8 }}>
-
-                                            <button className="approve-button" onClick={() => setViewing(claim)}>
-                                                        View
-                                                    </button>
-
-
-                                                {claim.claim_status === "Pending" && (
-                                                    <>
-                                                        <button
-                                                            className="approve-button"
-                                                            disabled={isTaken(claim)}
-                                                            title={isTaken(claim) ? "Item already claimed" : undefined}
-                                                            onClick={() =>
-                                                                handleStatusChange(
-                                                                    claim,
-                                                                    "Approved"
-                                                                )
-                                                            }
-                                                        >
-                                                            Approve
-                                                        </button>
-
-                                                        <button
-                                                            className="reject-button"
-                                                            onClick={() =>
-                                                                handleStatusChange(
-                                                                    claim,
-                                                                    "Rejected"
-                                                                )
-                                                            }
-                                                        >
-                                                            Reject
-                                                        </button>
-                                                    </>
-                                                )}
-
-                                                <button
-                                                    className="delete-button"
-                                                    onClick={() =>
-                                                        handleDelete(claim.claim_id)
-                                                    }
-                                                >
-                                                    Delete
-                                                </button>
-
-                                        </div>
-                                    </td>
-
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
+                <div className="management-card-grid claim-card-grid">
+                    {filteredClaims.length > 0 && <div className="management-section-label">Item Claims · ownership requests</div>}
+                    {filteredClaims.map((claim) => (
+                        <article className="management-card claim-card" key={claim.claim_id}>
+                            <div className="management-card-body">
+                                <div className="card-badge-row">
+                                    <span className="claim-id-label">Claim #{claim.claim_id}</span>
+                                    <span className={`claim-status ${claim.claim_status.toLowerCase()}`}>{claim.claim_status}</span>
+                                </div>
+                                <h2>{claim.item_name || `Item #${claim.item_id}`}</h2>
+                                {claim.item_status && <p className="return-report-note">Item status: {claim.item_status === "Awaiting Owner" ? "Found - Awaiting Owner" : claim.item_status}</p>}
+                                {claim.created_at && <p className="return-report-note">Submitted {new Date(claim.created_at).toLocaleString()}</p>}
+                                <div className="claim-info-grid">
+                                    <p><span>Claimant</span>{claim.claimant_name}</p>
+                                    <p><span>Student ID / LRN</span>{claim.student_id}</p>
+                                    <p><span>Contact</span>{claim.contact_number}</p>
+                                </div>
+                                <div className="claim-description"><span>Description</span><p>{claim.claim_description}</p></div>
+                                <div className="management-card-actions">
+                                    <button className="card-view-button" onClick={() => setViewing({ kind: "claim", data: claim })}>View</button>
+                                    {claim.claim_status === "Pending" && (
+                                        <>
+                                            <button className="approve-button" disabled={isTaken(claim)} title={isTaken(claim) ? "Item already claimed" : undefined} onClick={() => handleStatusChange(claim, "Approved")}>Approve</button>
+                                            <button className="reject-button" onClick={() => handleStatusChange(claim, "Rejected")}>Reject</button>
+                                        </>
+                                    )}
+                                    {claim.claim_status === "Approved" && (
+                                        <button className="approve-button" onClick={() => handleMarkClaimed(claim)}>Mark as Claimed</button>
+                                    )}
+                                    <button className="delete-button" onClick={() => handleDelete(claim.claim_id)}>Delete</button>
+                                </div>
+                            </div>
+                        </article>
+                    ))}
+                    {filteredReturnReports.length > 0 && <div className="management-section-label">Return Report</div>}
+                    {filteredReturnReports.map((report) => (
+                        <article className="management-card claim-card return-report-card" key={`return-${report.report_id}`}>
+                            <div className="management-card-body">
+                                <div className="card-badge-row">
+                                    <span className="claim-id-label">Return Report #{report.report_id}</span>
+                                    <span className={`claim-status ${report.report_status.toLowerCase()}`}>{report.report_status}</span>
+                                </div>
+                                <h2>{report.item_name}</h2>
+                                <div className="claim-info-grid">
+                                    <p><span>Returnee / finder</span>{report.returnee_name}</p>
+                                    <p><span>Grade level</span>{report.grade_level}</p>
+                                    <p><span>School ID / LRN</span>{report.student_id}</p>
+                                    {report.contact_number && <p><span>Contact</span>{report.contact_number}</p>}
+                                </div>
+                                <div className="claim-description"><span>Finder report details</span><p>{report.report_description || "No additional description provided."}</p></div>
+                                {report.rejection_reason && <p className="return-report-note">Rejection reason: {report.rejection_reason}</p>}
+                                <p className="return-report-note">Submitted {new Date(report.created_at).toLocaleString()}</p>
+                                <div className="management-card-actions">
+                                    <button className="card-view-button" onClick={() => setViewing({ kind: "return", data: report })}>View</button>
+                                    {report.report_status === "Pending" && <button className="approve-button" onClick={() => handleReturnStatusChange(report, "Approved")}>Approve</button>}
+                                    {(report.report_status === "Pending" || report.report_status === "Approved") && <button className="reject-button" onClick={() => handleReturnStatusChange(report, "Rejected")}>Reject</button>}
+                                    {report.report_status === "Approved" && <button className="approve-button" onClick={() => handleReturnStatusChange(report, "Returned")}>Mark as Returned</button>}
+                                    <button className="delete-button" onClick={() => handleDeleteReturnReport(report)}>Delete</button>
+                                </div>
+                            </div>
+                        </article>
+                    ))}
                 </div>
             )}
 
             {!loading && !error && (
                 <p className="item-count">
-                    Showing {filteredClaims.length} of {claims.length} claims
+                    Showing {filteredTotal} of {totalRecords} submissions
                 </p>
             )}
 

@@ -8,6 +8,7 @@ import itemRoutes from "./routes/item.routes";
 import claimRoutes from "./routes/claim.routes";
 import { notFound, errorHandler } from "./middleware/error.middleware";
 import dashboardRoutes from "./routes/dashboard.routes";
+import returnReportRoutes from "./routes/returnReport.routes";
 
 
 console.log("Folder:", process.cwd());
@@ -24,6 +25,7 @@ app.use("/api/items", itemRoutes);
 
 // Claim API routes
 app.use("/api/claims", claimRoutes);
+app.use("/api/return-reports", returnReportRoutes);
 
 // Dashboard API routes
 app.use("/api/dashboard", dashboardRoutes);

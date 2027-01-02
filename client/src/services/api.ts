@@ -1,6 +1,7 @@
 
 import type { Item, ItemInput } from "../types/item";
 import type { Claim, ClaimInput } from "../types/claim";
+import type { ReturnReport, ReturnReportInput, ReturnReportStatus } from "../types/returnReport";
 import type { DashboardResponse } from "../types/Dashboard";
 
 const API_URL = import.meta.env.VITE_API_URL ||
@@ -123,6 +124,9 @@ export const deleteItem = (id: number) => {
     });
 };
 
+export const markClaimAsClaimed = (claimId: number) =>
+    apiRequest<{ message: string }>(`/claims/${claimId}/mark-claimed`, { method: "PATCH" });
+
 
 
 // GET ALL CLAIMS
@@ -163,6 +167,23 @@ export const deleteClaim = (id: number) => {
         method: "DELETE"
     });
 };
+
+export const getReturnReports = () => apiRequest<ReturnReport[]>("/return-reports");
+
+export const createReturnReport = (report: ReturnReportInput) =>
+    apiRequest<{ message: string; report_id: number }>("/return-reports", {
+        method: "POST",
+        body: JSON.stringify(report)
+    });
+
+export const updateReturnReportStatus = (id: number, report_status: ReturnReportStatus, rejection_reason?: string) =>
+    apiRequest<{ message: string }>(`/return-reports/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ report_status, rejection_reason })
+    });
+
+export const deleteReturnReport = (id: number) =>
+    apiRequest<void>(`/return-reports/${id}`, { method: "DELETE" });
 
 
 // GET DASHBOARD STATISTICS

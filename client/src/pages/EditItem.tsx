@@ -248,6 +248,7 @@ function EditItem() {
                         onChange={handleChange}
                     >
                         <option value="Open">Open</option>
+                        <option value="Awaiting Owner">Awaiting Owner</option>
                         <option value="Claimed">Claimed</option>
                         <option value="Returned">Returned</option>
                     </select>

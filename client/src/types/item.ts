@@ -6,7 +6,8 @@ export interface Item {
     location: string;
     date_reported: string;
     item_type: "Lost" | "Found";
-    status: "Open" | "Claimed" | "Returned";
+    status: "Open" | "Awaiting Owner" | "Claimed" | "Returned";
+    return_report_status?: "Pending" | "Approved" | null;
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
@@ -22,7 +23,7 @@ export interface ItemInput {
     location: string;
     date_reported: string;
     item_type: "Lost" | "Found";
-    status?: "Open" | "Claimed" | "Returned";
+    status?: "Open" | "Awaiting Owner" | "Claimed" | "Returned";
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;

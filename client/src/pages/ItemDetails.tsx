@@ -1,16 +1,30 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 
-import { getItemById } from "../services/api";
+import { deleteItem, getItemById } from "../services/api";
 import type { Item } from "../types/item";
 
 function ItemDetails() {
 
     const { id } = useParams();
+    const navigate = useNavigate();
 
     const [item, setItem] = useState<Item | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    const handleDelete = async () => {
+        if (!item || !window.confirm("Are you sure you want to delete this item?")) return;
+
+        try {
+            await deleteItem(item.item_id);
+            alert("Item successfully deleted!");
+            navigate("/items");
+        } catch (err) {
+            alert(err instanceof Error ? err.message : "Unable to delete item.");
+        }
+    };
+
 
     useEffect(() => {
 
@@ -133,7 +147,7 @@ function ItemDetails() {
                                     color: item.status === "Open" ? "#7a5c2e" : "#3f6b4a"
                                 }}
                             >
-                                {item.status}
+                                    {item.status === "Claimed" ? "Claimed" : item.status === "Returned" ? "Returned" : item.status === "Awaiting Owner" ? "Found - Awaiting Owner" : item.return_report_status === "Pending" ? "Lost - Pending Verification" : item.return_report_status === "Approved" ? "Found - Awaiting Owner" : item.status}
                             </span>
                         </p>
                     </div>
@@ -201,21 +215,12 @@ function ItemDetails() {
 
                 <div className="details-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 24 }}>
 
-                    {item.item_type === "Found" && item.status === "Open" && (
-                        <Link
-                            to={`/items/${item.item_id}/claim`}
-                            className="claim-button"
-                        >
-                            Submit a Claim
-                        </Link>
-                    )}
-
-                    <Link
-                        to={`/items/${item.item_id}/edit`}
-                        className="submit-button"
-                    >
-                        Edit Item
+                    <Link to={`/items/${item.item_id}/edit`} className="submit-button">
+                        Edit
                     </Link>
+                    <button type="button" className="delete-button" onClick={handleDelete}>
+                        Delete
+                    </button>
 
                 </div>
 

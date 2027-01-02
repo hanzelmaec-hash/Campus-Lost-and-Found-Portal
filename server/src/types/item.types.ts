@@ -9,7 +9,7 @@ export interface Item extends RowDataPacket {
     location: string;
     date_reported: string;
     item_type: "Lost" | "Found";
-    status: "Open" | "Claimed" | "Returned";
+    status: "Open" | "Awaiting Owner" | "Claimed" | "Returned";
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
@@ -24,7 +24,7 @@ export interface ItemInput {
     location: string;
     date_reported: string;
     item_type: "Lost" | "Found";
-    status?: "Open" | "Claimed" | "Returned";
+    status?: "Open" | "Awaiting Owner" | "Claimed" | "Returned";
     returner_school_id?: string;
     returner_name?: string;
     returner_year_level?: string;
@@ -43,7 +43,7 @@ export const itemSchema = z.object({
         "Date must use YYYY-MM-DD format."
     ),
     item_type: z.enum(["Lost", "Found"]),
-    status: z.enum(["Open", "Claimed", "Returned"]).optional(),
+    status: z.enum(["Open", "Awaiting Owner", "Claimed", "Returned"]).optional(),
 
     returner_school_id: z.string().regex(
         /^\d{12}$/,

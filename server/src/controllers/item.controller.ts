@@ -50,7 +50,11 @@ export const getItems = async (
 
         // limit and offset are safe integers, checked above
         const [rows] = await db.execute<Item[]>(
-            "SELECT * FROM items" + where +
+            `SELECT items.*,
+             (SELECT rr.report_status FROM return_reports rr
+              WHERE rr.item_id = items.item_id AND rr.deleted_at IS NULL AND rr.report_status IN ('Pending', 'Approved')
+              ORDER BY rr.report_id DESC LIMIT 1) AS return_report_status
+             FROM items` + where +
             ` ORDER BY item_id DESC LIMIT ${limit} OFFSET ${offset}`,
             values
         );
@@ -60,7 +64,6 @@ export const getItems = async (
         next(error);
     }
 };
-
 // GET ONE ITEM
 export const getItemById = async (
     req: Request,
@@ -76,7 +79,11 @@ export const getItemById = async (
         }
 
         const [rows] = await db.execute<Item[]>(
-            "SELECT * FROM items WHERE item_id = ?",
+            `SELECT items.*,
+             (SELECT rr.report_status FROM return_reports rr
+              WHERE rr.item_id = items.item_id AND rr.deleted_at IS NULL AND rr.report_status IN ('Pending', 'Approved')
+              ORDER BY rr.report_id DESC LIMIT 1) AS return_report_status
+             FROM items WHERE item_id = ?`,
             [id]
         );
 
@@ -208,6 +215,15 @@ export const updateItem = async (
             returner_school_id: preserveLegacyLrn ? savedLrn : validation.data.returner_school_id
         };
 
+        const previousStatus = existing[0].status as string;
+        const workflowStatuses = ["Awaiting Owner", "Claimed", "Returned"];
+        if (existing[0].item_type === "Found" && item.item_type === "Found" &&
+            previousStatus !== item.status &&
+            (workflowStatuses.includes(previousStatus) || workflowStatuses.includes(item.status || "Open"))) {
+            res.status(409).json({ message: "Found item handover statuses must be changed through the claim workflow." });
+            return;
+        }
+
         const [result] = await db.execute<ResultSetHeader>(
             `UPDATE items SET
             item_name = ?,
@@ -271,6 +287,15 @@ export const deleteItem = async (
 
         if (!Number.isInteger(id) || id <= 0) {
             res.status(400).json({ message: "Invalid item ID." });
+            return;
+        }
+
+        const [returnReports] = await db.execute<RowDataPacket[]>(
+            "SELECT report_id FROM return_reports WHERE item_id = ? LIMIT 1",
+            [id]
+        );
+        if (returnReports.length > 0) {
+            res.status(409).json({ message: "This item has found/return report history and cannot be deleted." });
             return;
         }
 

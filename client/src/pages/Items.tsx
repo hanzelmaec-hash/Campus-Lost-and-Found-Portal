@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { getItems, deleteItem } from "../services/api";
+import { getItems } from "../services/api";
 import type { Item } from "../types/item";
 
 function Items() {
@@ -50,38 +50,6 @@ function Items() {
         fetchItems();
 
     }, [search, type, status, page]);
-
-
-    // DELETE ITEM
-    const handleDelete = async (id: number) => {
-
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this item?"
-        );
-
-        if (!confirmDelete) return;
-
-        try {
-
-            await deleteItem(id);
-
-            alert("Item successfully deleted!");
-
-            const data = await getItems({ search, type, status, page, limit: 10 });
-
-            setItems(data.items);
-            setTotal(data.total);
-
-        } catch (err) {
-
-            alert(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to delete item."
-            );
-
-        }
-    };
 
 
     return (
@@ -135,6 +103,7 @@ function Items() {
                 >
                     <option value="">All Status</option>
                     <option value="Open">Open</option>
+                    <option value="Awaiting Owner">Awaiting Owner</option>
                     <option value="Claimed">Claimed</option>
                     <option value="Returned">Returned</option>
                 </select>
@@ -169,118 +138,40 @@ function Items() {
             )}
 
 
-            {/* ITEMS TABLE */}
+            {/* ITEM CARDS */}
 
             {!loading && !error && items.length > 0 && (
 
-                <div className="table-container">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-                                <th>Item Name</th>
-                                <th>Category</th>
-                                <th>Location</th>
-                                <th>Type</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-                            {items.map((item) => (
-
-                                <tr key={item.item_id}>
-
-                                    <td>
-                                        {item.item_name}
-                                    </td>
-
-                                    <td>
-                                        {item.category}
-                                    </td>
-
-                                    <td>
-                                        {item.location}
-                                    </td>
-
-
-                                    {/* CLICKABLE ITEM TYPE */}
-
-                                    <td>
-
-                                        {item.item_type === "Found" ? (
-
-                                            <Link
-                                                to={`/items/${item.item_id}`}
-                                                className="found-label clickable-label"
-                                                title="Click to view found item"
-                                            >
-                                                Found
-                                            </Link>
-
-                                        ) : (
-
-                                            <span className="lost-label">
-                                                Lost
-                                            </span>
-
-                                        )}
-
-                                    </td>
-
-
-                                    {/* ITEM STATUS */}
-
-                                    <td>
-                                        {item.status}
-                                    </td>
-
-
-                                    {/* ACTION BUTTONS */}
-
-                                    <td>
-
-                                        <div className="action-buttons">
-
-                                            <Link
-                                                to={`/items/${item.item_id}`}
-                                            >
-                                                View
-                                            </Link>
-
-                                            <Link
-                                                to={`/items/${item.item_id}/edit`}
-                                            >
-                                                Edit
-                                            </Link>
-
-                                            <button
-                                                onClick={() =>
-                                                    handleDelete(item.item_id)
-                                                }
-                                                className="delete-button"
-                                            >
-                                                Delete
-                                            </button>
-
-                                        </div>
-
-                                    </td>
-
-                                </tr>
-
-                            ))}
-
-                        </tbody>
-
-                    </table>
-
+                <div className="management-card-grid item-card-grid">
+                    {items.map((item) => (
+                        <article className="management-card item-card" key={item.item_id}>
+                            <div className="item-card-image">
+                                {item.proof_image ? (
+                                    <img src={item.proof_image} alt={item.item_name} />
+                                ) : (
+                                    <span className="item-image-placeholder" aria-hidden="true">▧</span>
+                                )}
+                            </div>
+                            <div className="management-card-body">
+                                <div className="card-badge-row">
+                                    <span className={item.item_type === "Lost" ? "lost-label" : "found-label"}>{item.item_type}</span>
+                                    <span className="category-badge">{item.category}</span>
+                                </div>
+                                <h2>{item.item_name}</h2>
+                                <p className="item-location">{item.location}</p>
+                                <p className="item-status-line">Status <span className={`item-status-badge ${item.status.toLowerCase().replaceAll(" ", "-")}`}>{item.status === "Claimed" ? "Claimed" : item.status === "Returned" ? "Returned" : item.status === "Awaiting Owner" ? "Found - Awaiting Owner" : item.return_report_status === "Pending" ? "Lost - Pending Verification" : item.return_report_status === "Approved" ? "Found - Awaiting Owner" : item.item_type}</span></p>
+                                <div className="management-card-actions">
+                                    <Link className="card-view-button" to={`/items/${item.item_id}`}>View</Link>
+                                    {item.item_type === "Found" && item.status === "Open" && (
+                                        <Link className="card-secondary-button" to={`/items/${item.item_id}/claim`}>Submit a Claim</Link>
+                                    )}
+                                    {item.item_type === "Lost" && item.status !== "Returned" && !item.return_report_status && (
+                                        <Link className="card-secondary-button" to={`/items/${item.item_id}/return-report`}>Report Found</Link>
+                                    )}
+                                </div>
+                            </div>
+                        </article>
+                    ))}
                 </div>
 
             )}

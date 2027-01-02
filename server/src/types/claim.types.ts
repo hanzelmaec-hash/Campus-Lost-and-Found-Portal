@@ -8,7 +8,10 @@ export interface Claim extends RowDataPacket {
     student_id: string;
     contact_number: string;
     claim_description: string;
-    claim_status: "Pending" | "Approved" | "Rejected";
+    claim_status: "Pending" | "Approved" | "Rejected" | "Claimed";
+    approved_at?: string | null;
+    rejected_at?: string | null;
+    claimed_at?: string | null;
     proof_image?: string;
     item_name?: string;
 }

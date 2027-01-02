@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
 import { useNavigate, useParams, Link } from "react-router-dom";
 
-import { createClaim } from "../services/api";
+import { createClaim, getItemById } from "../services/api";
 import type { ClaimInput } from "../types/claim";
+import type { Item } from "../types/item";
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB
 
@@ -26,6 +27,27 @@ function SubmitClaim() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [item, setItem] = useState<Item | null>(null);
+    const [itemLoading, setItemLoading] = useState(true);
+    const [success, setSuccess] = useState(false);
+
+    useEffect(() => {
+        const loadItem = async () => {
+            try {
+                if (!id || !/^\d+$/.test(id)) throw new Error("Invalid item ID.");
+                const foundItem = await getItemById(Number(id));
+                if (foundItem.item_type !== "Found" || foundItem.status !== "Open") {
+                    throw new Error("This item is no longer available for claiming.");
+                }
+                setItem(foundItem);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Unable to load item.");
+            } finally {
+                setItemLoading(false);
+            }
+        };
+        loadItem();
+    }, [id]);
 
     // Update input values
     const handleChange = (
@@ -120,9 +142,7 @@ function SubmitClaim() {
 
             await createClaim(claim);
 
-            alert("Your claim has been submitted successfully!");
-
-            navigate("/items");
+            setSuccess(true);
 
         } catch (err) {
 
@@ -148,15 +168,29 @@ function SubmitClaim() {
                 <h1>Submit a Claim</h1>
 
                 <p>
-                    Provide your information to claim this found item.
+                    {item ? `Provide your information to claim ${item.item_name}.` : "Provide your information to claim this found item."}
                 </p>
 
             </div>
 
-            <form
+            {itemLoading && <p className="message">Loading item...</p>}
+            {success && (
+                <div className="claim-success" role="status">
+                    <strong>Claim submitted successfully.</strong>
+                    <span>Your claim is pending review by the administrator.</span>
+                    <button type="button" className="submit-button" onClick={() => navigate("/items")}>Back to Items</button>
+                </div>
+            )}
+
+            {!itemLoading && item && !success && <form
                 className="item-form"
                 onSubmit={handleSubmit}
             >
+
+                <div className="form-group">
+                    <label htmlFor="claim-item-name">Item</label>
+                    <input id="claim-item-name" type="text" value={item.item_name} readOnly />
+                </div>
 
                 <div className="form-group">
 
@@ -233,9 +267,9 @@ function SubmitClaim() {
                         required
                     />
 
-                    <small>
+                        <small>
                         Upload an old photo of you with the item, or its receipt
-                        or box. JPG or PNG, up to 4 MB.
+                        or box. JPG or PNG, up to 2 MB.
                     </small>
 
                     {claim.proof_image && (
@@ -277,7 +311,9 @@ function SubmitClaim() {
 
                 </div>
 
-            </form>
+            </form>}
+
+            {!itemLoading && !item && error && <p className="error-message">{error}</p>}
 
         </div>
 

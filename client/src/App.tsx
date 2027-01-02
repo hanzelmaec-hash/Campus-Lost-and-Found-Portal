@@ -10,6 +10,7 @@ import Items from "./pages/Items";
 import AddItem from "./pages/AddItem";
 import EditItem from "./pages/EditItem";
 import Dashboard from "./pages/Dashboard";
+import SubmitReturnReport from "./pages/SubmitReturnReport";
 
 
 function NotFound() {
@@ -44,6 +45,9 @@ function App() {
 
                     {/* STUDENT CLAIM SUBMISSION */}
                     <Route path="items/:id/claim" element={<SubmitClaim />} />
+
+                    {/* Found / return report for a previously lost item */}
+                    <Route path="items/:id/return-report" element={<SubmitReturnReport />} />
 
                     {/* CLAIMS MANAGEMENT */}
                     <Route path="claims" element={<Claims />} />
